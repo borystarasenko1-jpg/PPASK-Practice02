@@ -14,12 +14,13 @@ VAR
     startCount       : INT  := 0;
 END_VAR
 
-(* Скидання лічильника окремою кнопкою. *)
+(* Practical work 2, variant 2: motor control, three start buttons *)
+(* Block 0: manual reset of the start counter *)
 IF resetStartCount THEN
     startCount := 0;
 END_IF;
 
-(* Аварійний зупин має найвищий пріоритет. *)
+(* Block 1: emergency stop has the highest priority *)
 IF emergencyStop THEN
     motorRunning := FALSE;
     alarmActive := TRUE;
@@ -28,16 +29,17 @@ ELSE
         alarmActive := FALSE;
     END_IF;
 
+(* Block 2: stop / start logic, start needs all three buttons *)
     IF stopButton OR alarmActive THEN
         motorRunning := FALSE;
-    ELSIF startButton1 AND startButton2 AND startButton3
-          AND motorReady AND (startCount < 5) THEN
+    ELSIF startButton1 AND startButton2 AND startButton3 AND motorReady AND (startCount < 5) THEN
         motorRunning := TRUE;
     END_IF;
 END_IF;
 
-(* Рахуємо лише перехід зі стану зупину в стан роботи. *)
+(* Block 3: count rising edge of motorRunning *)
 IF motorRunning AND NOT prevMotorRunning THEN
     startCount := startCount + 1;
 END_IF;
 prevMotorRunning := motorRunning;
+END_PROGRAM
